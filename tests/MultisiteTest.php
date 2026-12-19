@@ -83,6 +83,35 @@ class MultisiteTest extends TestCase
     }
 
     #[Test]
+    public function the_change_of_someone_with_access_to_one_site_goes_live_there()
+    {
+        $english = $this->user('en@example.com', ['english']);
+        $this->save($english, Entry::find('boots'), ['price' => 99], $this->inAnHour())->assertOk();
+
+        Carbon::setTestNow(Carbon::now()->addHours(2));
+        $this->artisan('scheduled-changes:apply')->expectsOutputToContain('Applied change')->assertSuccessful();
+
+        $this->assertSame(99, Entry::find('boots')->get('price'));
+        $this->assertSame($english->id(), Entry::find('boots')->get('updated_by'));
+        $this->assertCount(0, Changes::all());
+    }
+
+    #[Test]
+    public function the_change_of_someone_who_lost_access_to_its_site_does_not_go_live()
+    {
+        $english = $this->user('en@example.com', ['english']);
+        $this->save($english, Entry::find('boots'), ['price' => 99], $this->inAnHour())->assertOk();
+
+        \Statamic\Facades\Role::find('english')->permissions(['access cp', 'view products entries', 'edit products entries'])->save();
+
+        Carbon::setTestNow(Carbon::now()->addHours(2));
+        $this->artisan('scheduled-changes:apply')->assertFailed();
+
+        $this->assertSame(120, Entry::find('boots')->get('price'));
+        $this->assertSame(\KareliaLabs\ScheduledChanges\Applier::NOT_ALLOWED, Changes::all()->sole()->error);
+    }
+
+    #[Test]
     public function the_list_and_the_actions_follow_site_access()
     {
         $super = $this->super();

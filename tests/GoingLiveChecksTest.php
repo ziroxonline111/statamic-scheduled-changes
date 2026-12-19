@@ -53,6 +53,40 @@ class GoingLiveChecksTest extends TestCase
     }
 
     #[Test]
+    public function the_change_of_an_editor_who_may_still_make_it_goes_live()
+    {
+        $editor = $this->user('editor@example.com', ['editor']);
+        $this->save($editor, Entry::find('boots'), ['price' => 99, 'title' => 'Winter boots'], $this->inAnHour())->assertOk();
+
+        $this->later();
+        $this->artisan('scheduled-changes:apply')->expectsOutputToContain('Applied change')->assertSuccessful();
+
+        $entry = Entry::find('boots');
+        $this->assertSame(99, $entry->get('price'));
+        $this->assertSame('Winter boots', $entry->get('title'));
+        $this->assertStringContainsString('price: 99', $this->file($entry));
+        $this->assertSame($editor->id(), $entry->get('updated_by'));
+        $this->assertCount(0, Changes::all());
+    }
+
+    #[Test]
+    public function the_change_of_a_publisher_goes_live_with_revisions_on()
+    {
+        $this->revisionsOn();
+        Collection::find('products')->revisionsEnabled(true)->save();
+
+        $publisher = $this->user('publisher@example.com', ['publisher']);
+        $this->save($publisher, Entry::find('boots'), ['price' => 99], $this->inAnHour())->assertOk();
+
+        $this->later();
+        $this->artisan('scheduled-changes:apply')->expectsOutputToContain('Applied change')->assertSuccessful();
+
+        $this->assertSame(99, Entry::find('boots')->get('price'));
+        $this->assertSame($publisher->id(), Entry::find('boots')->get('updated_by'));
+        $this->assertCount(0, Changes::all());
+    }
+
+    #[Test]
     public function a_change_does_not_go_live_once_the_person_who_scheduled_it_may_no_longer_make_it()
     {
         $editor = $this->user('editor@example.com', ['editor']);
