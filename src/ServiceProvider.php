@@ -42,7 +42,12 @@ class ServiceProvider extends AddonServiceProvider
         'statamic.cp.authenticated' => [
             ScheduleOnSave::class,
         ],
+        // Without the scheduler, the next request to the front end or the Control Panel
+        // puts a due change live.
         'web' => [
+            ApplyDueChanges::class,
+        ],
+        'statamic.cp' => [
             ApplyDueChanges::class,
         ],
     ];

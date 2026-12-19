@@ -120,6 +120,21 @@ class ApplyTest extends TestCase
     }
 
     #[Test]
+    public function a_change_still_goes_live_when_the_person_who_scheduled_it_is_gone()
+    {
+        $this->product();
+        $this->schedule(['price' => 99], $this->inAnHour());
+
+        \Statamic\Facades\User::all()->each->delete();
+
+        Carbon::setTestNow(Carbon::now()->addHours(2));
+        $this->artisan('scheduled-changes:apply')->assertSuccessful();
+
+        $this->assertSame(99, Entry::find('boots')->get('price'));
+        $this->assertNull(Entry::find('boots')->get('updated_by'));
+    }
+
+    #[Test]
     public function a_change_whose_entry_is_gone_is_dropped()
     {
         $this->product();
@@ -180,6 +195,19 @@ class ApplyTest extends TestCase
         Carbon::setTestNow(Carbon::now()->addHours(2));
 
         $this->get('/products/boots');
+        $this->assertSame(99, Entry::find('boots')->get('price'));
+        $this->assertCount(0, Changes::all());
+    }
+
+    #[Test]
+    public function without_the_scheduler_a_visit_to_the_control_panel_puts_the_change_live_too()
+    {
+        $this->product();
+        $this->schedule(['price' => 99], $this->inAnHour());
+
+        Carbon::setTestNow(Carbon::now()->addHours(2));
+
+        $this->fresh()->actingAs($this->super())->get($this->cp('scheduled-changes'))->assertOk();
         $this->assertSame(99, Entry::find('boots')->get('price'));
         $this->assertCount(0, Changes::all());
     }

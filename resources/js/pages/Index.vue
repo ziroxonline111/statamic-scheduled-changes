@@ -126,7 +126,7 @@ function copyCron() {
         <Panel v-else :heading="changes.length === 1 ? __('1 upcoming change') : __(':count upcoming changes', { count: changes.length })">
             <ul class="divide-y divide-gray-200 dark:divide-gray-800">
                 <li v-for="change in changes" :key="change.id" class="px-4 py-4" :data-change="change.id">
-                    <div class="grid gap-4 md:grid-cols-[13rem_minmax(0,1fr)_auto]">
+                    <div class="grid gap-4 md:grid-cols-[14rem_minmax(0,1fr)_auto]">
                         <div>
                             <div class="font-medium tabular-nums">{{ formatTime(change.when) }}</div>
                             <div class="text-sm text-gray-600 dark:text-gray-400">{{ relativeTime(change.when) }}</div>

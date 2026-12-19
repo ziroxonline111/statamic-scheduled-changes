@@ -41,7 +41,8 @@ class Presenter
             'scheduledAt' => $change->created->toIso8601String(),
             'fields' => collect($change->keys())->map(fn ($key) => [
                 'label' => static::label($entry, $key, $change),
-                'from' => static::preview(static::value($change->before, $key)),
+                // The value now, which is what the change replaces.
+                'from' => static::preview(static::value($live, $key)),
                 'to' => static::preview(static::value($change->changes, $key)),
                 // Someone changed this field in the live entry after the change was scheduled.
                 'edited' => ! State::same(static::value($live, $key), static::value($change->before, $key)),
@@ -57,7 +58,7 @@ class Presenter
             return match ($key) {
                 'slug' => __('Slug'),
                 'date' => __('Date'),
-                'published' => $change->changes['published'] ? __('Published') : __('Unpublished'),
+                'published' => __('Published'),
             };
         }
 

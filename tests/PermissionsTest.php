@@ -160,6 +160,8 @@ class PermissionsTest extends TestCase
 
         $this->actingAs($this->super())
             ->getJson($this->cp('scheduled-changes/list'))
-            ->assertJsonPath('changes.0.fields.0.edited', true);
+            ->assertJsonPath('changes.0.fields.0.edited', true)
+            ->assertJsonPath('changes.0.fields.0.from', '115')
+            ->assertJsonPath('changes.0.fields.0.to', '99');
     }
 }

@@ -2,6 +2,9 @@
 
 const pad = (n) => String(n).padStart(2, '0');
 
+// Dates are written in the language of the Control Panel, as Statamic's own are.
+const locale = () => document.documentElement.lang || undefined;
+
 /** An ISO time as the value of an <input type="datetime-local">, in local time. */
 export function toLocalInput(iso) {
     if (!iso) return '';
@@ -23,12 +26,12 @@ export function nowLocalInput() {
 }
 
 export function formatTime(iso) {
-    return new Date(iso).toLocaleString(undefined, {
+    return new Date(iso).toLocaleString(locale(), {
         weekday: 'short',
         day: 'numeric',
         month: 'short',
         year: 'numeric',
-        hour: '2-digit',
+        hour: 'numeric',
         minute: '2-digit',
     });
 }
@@ -52,7 +55,7 @@ export function relativeTime(iso) {
         ['hour', 3600],
         ['minute', 60],
     ];
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+    const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
     for (const [unit, size] of units) {
         if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
     }
