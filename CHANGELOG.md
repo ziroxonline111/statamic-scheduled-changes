@@ -15,6 +15,10 @@
 
 - Moving a change whose author may no longer make it makes it yours: it goes live with your permissions, and the list shows you as the person who scheduled it.
 
+### Licence and privacy
+
+- The licence agreement (EULA) and the privacy policy are now version 1.1, to describe the changes above. EULA 1.1 applies to this version and later. Read them at https://ziroxonline111.github.io/karelia-labs/products/karelia-scheduled-changes/eula/ and https://ziroxonline111.github.io/karelia-labs/products/karelia-scheduled-changes/privacy/.
+
 ## 1.0.0 (2026-12-19)
 
 First release.
