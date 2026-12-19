@@ -1,0 +1,54 @@
+{
+    "name": "karelialabs/statamic-scheduled-changes",
+    "description": "Scheduled changes for Statamic entries. Edit a published entry, choose when the change goes live, and visitors see the entry as it is until then.",
+    "type": "statamic-addon",
+    "license": "proprietary",
+    "keywords": ["statamic", "statamic-addon", "scheduling", "scheduled changes", "content scheduling", "publishing", "entries", "multisite"],
+    "homepage": "https://ziroxonline111.github.io/karelia-labs/products/karelia-scheduled-changes/",
+    "authors": [
+        {
+            "name": "Karelia Labs",
+            "homepage": "https://ziroxonline111.github.io/karelia-labs/"
+        }
+    ],
+    "support": {
+        "email": "support@karelialabs.com",
+        "docs": "https://ziroxonline111.github.io/karelia-labs/products/karelia-scheduled-changes/docs/"
+    },
+    "autoload": {
+        "psr-4": {
+            "KareliaLabs\\ScheduledChanges\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "KareliaLabs\\ScheduledChanges\\Tests\\": "tests"
+        }
+    },
+    "require": {
+        "php": "^8.3",
+        "statamic/cms": "^6.45"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.8 || ^11.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "pixelfear/composer-dist-plugin": true
+        }
+    },
+    "extra": {
+        "statamic": {
+            "name": "Karelia Scheduled Changes",
+            "description": "Edit a published entry and choose when the change goes live."
+        },
+        "laravel": {
+            "providers": [
+                "KareliaLabs\\ScheduledChanges\\ServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
