@@ -20,7 +20,7 @@ Statamic can hold back a new entry until a date, but it cannot hold back a chang
 - **Move or cancel.** Pick a new time for a change, or cancel it and leave the entry as it is.
 - **Edited since.** When a field was edited after its change was scheduled, the list says so, before the scheduled value replaces the edit.
 - **Goes live through Laravel's scheduler**, checked every minute. If the scheduler is not set up, a due change goes live with the next request to the site, and the list warns that the scheduler is not running.
-- **Statamic's permissions decide.** Scheduling, moving and cancelling need permission to edit the entry. The list only shows changes to entries the person may view.
+- **Statamic's permissions decide.** Scheduling, moving and cancelling need permission to edit the entry, and with revisions on, to publish it. They are checked again when the change goes live. The list only shows changes to entries the person may view.
 - **Multisite.** Each localization has its own changes, and the list follows each person's site access.
 - **Deleted entries** take their scheduled changes with them.
 - **Statamic Core or Pro.** Works with revisions off, the default and the only option on Core, and with revisions on.
@@ -49,7 +49,7 @@ Add Laravel's scheduler to your server's crontab, if your site does not run it a
 
 The addon puts its own task, `scheduled-changes:apply`, on the schedule every minute. `php artisan schedule:list` shows it. You can also run `php artisan scheduled-changes:apply` yourself to put due changes live at once.
 
-As long as the scheduler has not run in the last five minutes, the **Scheduled Changes** page shows a warning with the line for your site.
+As long as the scheduler has not run in the last five minutes, the **Scheduled Changes** page shows a warning with this line, to copy.
 
 ## Scheduling a change
 
@@ -63,7 +63,7 @@ On **Content → Scheduled Changes**, **Move** picks a new time for a change and
 
 ## What a change holds
 
-- The fields you changed in that save, with the values you gave them. Statamic validates them when you save, as usual.
+- The fields you changed in that save, with the values you gave them. Statamic validates them when you save, as usual, and they are checked against the rules of their fields again when the change goes live.
 - What you changed is compared with the live entry. So a change that puts a value back, such as the normal price after a sale, can only be scheduled once the sale price is live.
 - When the time comes, each of those fields gets its scheduled value, also if someone edited that field after the change was scheduled. The list marks such fields **Edited since**, so you can move or cancel the change before then. Other fields are left as they are at that time.
 - A new slug and switching the entry off can be scheduled too. Moving an entry to another parent in a structured collection cannot; save that on its own.
@@ -81,18 +81,17 @@ Revisions are off by default and need Statamic Pro. In a collection that has the
 
 ## Who can schedule
 
-- **Schedule a change, or move one:** permission to edit the entry, and with revisions on, to publish it. People without it do not get the field.
-- **Cancel a change:** permission to edit the entry.
+- **Schedule a change, move it or cancel it:** permission to edit the entry, and with revisions on, to publish it. People without it do not get the field.
 - **See a change on Content → Scheduled Changes:** permission to view the entry, and on a multisite install access to its site. Changes the person may see but not change are marked *View only*.
 
-Permissions are checked when a change is scheduled, moved or cancelled. A change goes live at its time even if the person who scheduled it has lost access since, so cancel it if it should not.
+Permissions are checked when a change is scheduled, moved or cancelled, and again when it goes live: the person who scheduled it must still be allowed to make it, with the permissions and the revisions setting of that moment. If they are not, or their account was deleted, the change does not go live. It stays on the list marked *Could not be applied*, with the reason, and the entry stays as it is. The scheduler tries it again every minute, so it goes live if the person gets the permission back. Someone who may make the change can also move it to schedule it again, and it then goes live with their permissions and their name. Or cancel it.
 
 ## Good to know
 
 - **Only published entries.** A draft does not get the field: keep working on it and publish it when it is ready.
 - **Times** are chosen and shown in each person's own time zone, to the minute, and must be in the future. With the scheduler running, a change goes live within a minute of its time.
 - **Without the scheduler**, a due change goes live with the next request to the site, on the front end or in the Control Panel, and that request waits for the save. Pages served from full-measure static caching never reach PHP, so on such a site set up the cron line.
-- **If a change cannot be saved**, for example because another addon stops the save, it stays on the list marked *Could not be applied*, the reason is written to your site's log, and the scheduler tries again every minute until it goes live or you move or cancel it.
+- **If a change cannot be saved**, for example because another addon stops the save or a value no longer passes the rules of its field, it stays on the list marked *Could not be applied*, the reason is written to your site's log, and the scheduler tries again every minute until it goes live or you move or cancel it.
 - **Changes are stored as files**, one YAML file per change in `storage/statamic/scheduled-changes`. Keep that folder when you deploy, as you keep the rest of `storage`.
 - **Nothing changes for visitors before the time**, so your templates, the REST API and GraphQL show the live entry until the change goes live.
 - **Not tested:** entries stored in a database instead of files, and Statamic's experimental autosave.

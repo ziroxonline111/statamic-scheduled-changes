@@ -21,7 +21,7 @@ use Throwable;
 
 /**
  * Content > Scheduled Changes: every upcoming change to an entry the person
- * may see. Moving or cancelling one needs the right to edit that entry.
+ * may see. Moving or cancelling one needs the right to schedule it.
  */
 class ScheduledChangesController extends CpController
 {
@@ -33,7 +33,8 @@ class ScheduledChangesController extends CpController
         return Inertia::render('statamic-scheduled-changes::Index', array_merge($this->state(), [
             'listUrl' => cp_route('karelia-scheduled-changes.list'),
             'baseUrl' => cp_route('karelia-scheduled-changes.index'),
-            'cron' => '* * * * * cd '.base_path().' && php artisan schedule:run >> /dev/null 2>&1',
+            // The line for the server's crontab. The site's folder is not sent to the browser.
+            'cron' => '* * * * * cd /path-to-your-site && php artisan schedule:run >> /dev/null 2>&1',
         ]));
     }
 
@@ -45,9 +46,12 @@ class ScheduledChangesController extends CpController
     public function update(Request $request, string $change)
     {
         [$change, $entry] = $this->find($change);
+        $user = User::current();
 
-        if (! Scheduling::canSchedule(User::current(), $entry)) {
-            throw new AuthorizationException(__('Moving this change needs permission to edit this entry.'));
+        if (! Scheduling::canSchedule($user, $entry)) {
+            throw new AuthorizationException($entry->revisionsEnabled()
+                ? __('Moving this change needs permission to edit and to publish this entry.')
+                : __('Moving this change needs permission to edit this entry.'));
         }
 
         try {
@@ -62,6 +66,13 @@ class ScheduledChangesController extends CpController
 
         $change->when = $time;
         $change->error = null;
+
+        // When the person who scheduled it may no longer make it, the change becomes yours,
+        // and goes live with your permissions.
+        if (! Scheduling::canSchedule($change->user ? User::find($change->user) : null, $entry)) {
+            $change->user = $user->id();
+        }
+
         Changes::save($change);
 
         return $this->state();
@@ -72,7 +83,9 @@ class ScheduledChangesController extends CpController
         [$change, $entry] = $this->find($change);
 
         if (! Scheduling::canCancel(User::current(), $entry)) {
-            throw new AuthorizationException(__('Cancelling this change needs permission to edit this entry.'));
+            throw new AuthorizationException($entry->revisionsEnabled()
+                ? __('Cancelling this change needs permission to edit and to publish this entry.')
+                : __('Cancelling this change needs permission to edit this entry.'));
         }
 
         Changes::delete($change->id);

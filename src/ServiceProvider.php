@@ -11,6 +11,7 @@ use Statamic\Events\EntryBlueprintFound;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaving;
 use Statamic\Events\RevisionSaving;
+use Statamic\Events\UserDeleted;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\User;
 use Statamic\Providers\AddonServiceProvider;
@@ -98,6 +99,9 @@ class ServiceProvider extends AddonServiceProvider
         });
 
         Event::listen(EntryDeleted::class, fn (EntryDeleted $event) => Changes::deleteForEntry($event->entry->id()));
+
+        // The changes of a person who is deleted no longer go live, until someone moves them.
+        Event::listen(UserDeleted::class, fn (UserDeleted $event) => Applier::refuseChangesOf((string) $event->user->id()));
 
         Nav::extend(function ($nav) {
             $nav->content(__('Scheduled Changes'))

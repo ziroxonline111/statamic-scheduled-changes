@@ -19,7 +19,7 @@ class Change
         public readonly string $collection,
         public readonly string $site,
         public Carbon $when,
-        public readonly ?string $user,
+        public ?string $user,
         public readonly Carbon $created,
         public readonly array $changes,
         public readonly array $before,

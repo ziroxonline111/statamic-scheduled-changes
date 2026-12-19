@@ -106,7 +106,7 @@ function copyCron() {
             <Description>
                 {{ overdue.length
                     ? __('Changes whose time has come go live with the next visit to the site, or when the scheduler runs.')
-                    : __('Changes go live with the first visit to the site after their time. To have them go live on the minute, also when nobody visits, add this line to the server\'s crontab:') }}
+                    : __('Changes go live with the first visit to the site after their time. To have them go live on the minute, also when nobody visits, add this line to the server\'s crontab, with the folder of your site in place of /path-to-your-site:') }}
             </Description>
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <code class="text-xs break-all">{{ cron }}</code>

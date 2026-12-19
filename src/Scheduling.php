@@ -8,7 +8,8 @@ use Statamic\Contracts\Entries\Entry;
 /**
  * Who may do what. Scheduling a change, moving it and cancelling it need the
  * same rights as editing the entry. With revisions on, saving only makes a
- * working copy, so scheduling there also needs the right to publish.
+ * working copy, so there they also need the right to publish. The person who
+ * scheduled a change needs the same rights again when it goes live.
  */
 class Scheduling
 {
@@ -23,7 +24,7 @@ class Scheduling
 
     public static function canCancel(?User $user, Entry $entry): bool
     {
-        return $user && $user->can('edit', $entry);
+        return static::canSchedule($user, $entry);
     }
 
     public static function canSee(?User $user, Entry $entry): bool

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 (2026-12-19)
+
+### Security
+
+- A change goes live only if the person who scheduled it may still make it, with the permissions and the revisions setting as they are at that moment. Before, permissions were only checked when the change was scheduled, so it went live even if that person had lost access or their account had been deleted since.
+- The values in a change must still pass the rules of their fields when it goes live. Before, a rule added after the change was scheduled did not stop it.
+- A change that is held back for either reason does not go live. It stays on the list marked *Could not be applied*, with the reason, so that someone who may make it can schedule it again by moving it, or cancel it.
+- When an account is deleted, the person's changes are marked at once, so the list shows them before their time comes.
+- Cancelling a change needs the same rights as scheduling and moving it, so with revisions on also permission to publish. Before, permission to edit the entry was enough.
+- The Scheduled Changes page no longer sends the site's folder on the server to the browser. The cron line it shows has `/path-to-your-site` in its place, and the reason a change could not be applied is shown without the folder. The site's log keeps the full reason.
+
+### Changed
+
+- Moving a change whose author may no longer make it makes it yours: it goes live with your permissions, and the list shows you as the person who scheduled it.
+
 ## 1.0.0 (2026-12-19)
 
 First release.

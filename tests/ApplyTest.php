@@ -5,6 +5,7 @@ namespace KareliaLabs\ScheduledChanges\Tests;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use KareliaLabs\ScheduledChanges\Applier;
 use KareliaLabs\ScheduledChanges\Changes;
 use KareliaLabs\ScheduledChanges\Console\ApplyCommand;
 use PHPUnit\Framework\Attributes\Test;
@@ -120,7 +121,7 @@ class ApplyTest extends TestCase
     }
 
     #[Test]
-    public function a_change_still_goes_live_when_the_person_who_scheduled_it_is_gone()
+    public function a_change_does_not_go_live_when_the_person_who_scheduled_it_is_gone()
     {
         $this->product();
         $this->schedule(['price' => 99], $this->inAnHour());
@@ -128,10 +129,11 @@ class ApplyTest extends TestCase
         \Statamic\Facades\User::all()->each->delete();
 
         Carbon::setTestNow(Carbon::now()->addHours(2));
-        $this->artisan('scheduled-changes:apply')->assertSuccessful();
+        $this->artisan('scheduled-changes:apply')->expectsOutputToContain('may no longer make it')->assertFailed();
 
-        $this->assertSame(99, Entry::find('boots')->get('price'));
-        $this->assertNull(Entry::find('boots')->get('updated_by'));
+        $this->assertSame(120, Entry::find('boots')->get('price'));
+        $this->assertStringContainsString('price: 120', $this->file(Entry::find('boots')));
+        $this->assertSame(Applier::NOT_ALLOWED, Changes::all()->sole()->error);
     }
 
     #[Test]
